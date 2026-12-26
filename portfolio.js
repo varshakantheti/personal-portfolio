@@ -35,7 +35,7 @@ if(new URLSearchParams(location.search).get('compare')==='marriott'){
  group.setAttribute('aria-label','Compare Marriott logos');
  for(const [name,file] of [['A · Marriott','marriott-name'],['B · Hotels','hotels'],['C · International','Marriott_International']]){
   const b=document.createElement('button'),img=new Image();
-  img.alt='';img.src='icons/'+file+'.svg';
+  img.alt='';img.src=file+'.svg';
   b.append(img,name);
   b.setAttribute('aria-pressed',String(logo.src===img.src));
   b.onclick=()=>{logo.src=img.src;for(const other of group.children)other.setAttribute('aria-pressed',String(other===b))};
@@ -75,7 +75,7 @@ portrait.onclick=()=>{
   ['9362','The CLA crew','CLA'],
   ['8712','Intern welcome','IBM'],
   ['waterfront','By the water','After hours']
- ].map(([id,title,company])=>({id,src:'moments/IMG_'+id+'.webp',title,company}))
+ ].map(([id,title,company])=>({id,src:'IMG_'+id+'.webp',title,company}))
  const el=(tag,cls,parent,label='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=label;parent.append(n);return n}
  const modal=el('dialog','viewer',document.body);modal.setAttribute('aria-label','Internship photos')
  const controls=el('div','photoControls',modal),counter=el('span','',controls)

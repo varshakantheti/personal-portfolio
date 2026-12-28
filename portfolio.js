@@ -142,7 +142,7 @@ portrait.onclick=()=>{
  const toggleMotion=el('button','motion',nav)
  toggleMotion.setAttribute('aria-controls',wall.id)
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- let playing=false,visible=false,hover=false,frame,last,x,dir=1
+ let playing=false,visible=false,frame,last,x,dir=1
  function tick(t){
   const limit=wall.scrollWidth-wall.clientWidth
   x+=dir*Math.min(50,t-last)*.026
@@ -153,7 +153,7 @@ portrait.onclick=()=>{
  }
  function sync(){
   cancelAnimationFrame(frame)
-  if(!playing||!visible||document.hidden||hover||modal.open)return
+  if(!playing||!visible||document.hidden||modal.open)return
   last=performance.now()
   x=wall.scrollLeft
   frame=requestAnimationFrame(tick)
@@ -167,13 +167,21 @@ portrait.onclick=()=>{
   sync()
  }
  toggleMotion.onclick=()=>play(!playing)
- wall.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=true;sync()}}
- wall.onpointerleave=()=>{hover=false;sync()}
- for(const ev of ['focusin','pointerdown'])wall.addEventListener(ev,()=>play(false))
+ wall.addEventListener('focusin',()=>play(false))
+ wall.addEventListener('click',()=>play(false))
+ let touchX,touchY
+ wall.addEventListener('touchstart',e=>{
+  touchX=e.touches[0].clientX
+  touchY=e.touches[0].clientY
+ },{passive:true})
+ wall.addEventListener('touchmove',e=>{
+  const dx=Math.abs(e.touches[0].clientX-touchX)
+  if(playing&&dx>8&&dx>Math.abs(e.touches[0].clientY-touchY))play(false)
+ },{passive:true})
  wall.addEventListener('wheel',e=>{if(e.deltaX||e.shiftKey)play(false)},{passive:true})
  document.addEventListener('visibilitychange',sync)
  modal.addEventListener('close',sync)
  reduced.addEventListener('change',()=>play(!reduced.matches))
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(wall)
- play(!reduced.matches)
+ play(true)
 })()
